@@ -1,0 +1,39 @@
+@baseUrl = http://localhost:3333/api/v1
+@authToken = oat_ZTEyZjQ0ODUtNTk3MC00ODQ1LWE2OTYtMGE3MDc3MGU2ZjVm.VVktSjNCQ3N4SlFIMmYxS3dCLU9LZ2xqQTB3YXpjamdWNzliNUVmcjI4NjAyOTg3NzY
+### 1. Inscription (Register)
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{
+  "fullName": "dzo",
+  "email": "example@gmail.com",
+  "password": "password123",
+  "passwordConfirmation": "password123"
+}
+
+### 2. Connexion (Login)
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "example@gmail.com",
+  "password": "password123"
+}
+
+### 3. Envoyer un message (Route protégée)
+POST {{baseUrl}}/messages
+Content-Type: application/json
+Authorization: Bearer {{authToken}}
+
+{
+  "receiverId": "4419e87c-5e54-40be-90c6-03bc9a4f6384",
+  "content": "Salut, le test REST Client fonctionne !"
+}
+
+### 4. Récupérer les messages
+GET {{baseUrl}}/messages/4419e87c-5e54-40be-90c6-03bc9a4f6384
+Authorization: Bearer {{authToken}}
+
+### 5. Marquer un message comme lu
+PUT {{baseUrl}}/messages/4419e87c-5e54-40be-90c6-03bc9a4f6384/read
+Authorization: Bearer {{authToken}}

@@ -9,29 +9,32 @@
 
 import { middleware } from '#start/kernel'
 import router from '@adonisjs/core/services/router'
-import { controllers } from '#generated/controllers'
 
-router.get('/', () => {
-  return { hello: 'world' }
-})
+const UsersController = () => import('#controllers/users_controller')
+const MessagesController = () => import('#controllers/messages_controller')
 
 router
   .group(() => {
+    // --- AUTHENTIFICATION ---
     router
       .group(() => {
-        router.post('signup', [controllers.NewAccount, 'store'])
-        router.post('login', [controllers.AccessTokens, 'store'])
+        router.post('register', [UsersController, 'register'])
+        router.post('login', [UsersController, 'login'])
+        router.post('logout', [UsersController, 'logout']).use(middleware.auth())
       })
       .prefix('auth')
       .as('auth')
 
+    // --- MESSAGES ---
     router
       .group(() => {
-        router.get('profile', [controllers.Profile, 'show'])
-        router.post('logout', [controllers.AccessTokens, 'destroy'])
+        router.post('/', [MessagesController, 'send'])
+        router.get('/', [MessagesController, 'index'])
+        router.get('/:id', [MessagesController, 'show'])
+        router.put('/:id/read', [MessagesController, 'markAsRead'])
       })
-      .prefix('account')
-      .as('profile')
+      .prefix('messages')
       .use(middleware.auth())
+      .as('messages')
   })
   .prefix('/api/v1')
